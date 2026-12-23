@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Workshop Task Tracker untuk mencatat dan memantau pekerjaan servis kendaraan di bengkel mobil skala kecil.">
+  <title>Workshop Task Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img" focusable="false">
+            <path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Workshop Task Tracker</h1>
+          <p>Pantau pekerjaan servis kendaraan pelanggan</p>
+        </div>
+      </div>
+      <button class="button button-primary add-button" id="addTaskButton" type="button">
+        <span aria-hidden="true">+</span>
+        Tambah Pekerjaan
+      </button>
+    </header>
+
+    <main>
+      <section class="summary-grid" aria-label="Ringkasan pekerjaan">
+        <article class="summary-card summary-total">
+          <div class="summary-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm2 4v2h10V8H7Zm0 4v2h10v-2H7Zm0 4v2h6v-2H7Z"></path></svg>
+          </div>
+          <div>
+            <p>Total Pekerjaan</p>
+            <strong id="summaryTotal">0</strong>
+          </div>
+        </article>
+
+        <article class="summary-card summary-waiting">
+          <div class="summary-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5h-2v6l5 3 1-1.7-4-2.3V7Z"></path></svg>
+          </div>
+          <div>
+            <p>Menunggu</p>
+            <strong id="summaryWaiting">0</strong>
+          </div>
+        </article>
+
+        <article class="summary-card summary-working">
+          <div class="summary-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"></path></svg>
+          </div>
+          <div>
+            <p>Dikerjakan</p>
+            <strong id="summaryWorking">0</strong>
+          </div>
+        </article>
+
+        <article class="summary-card summary-done">
+          <div class="summary-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.6-4-4 1.4-1.4 2.6 2.6 5.8-5.8 1.4 1.4-7.2 7.2Z"></path></svg>
+          </div>
+          <div>
+            <p>Selesai</p>
+            <strong id="summaryDone">0</strong>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="taskListHeading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="taskListHeading">Daftar Pekerjaan Servis</h2>
+            <p id="resultInfo" aria-live="polite">Menampilkan 0 dari 0 pekerjaan</p>
+          </div>
+        </div>
+
+        <div class="toolbar" aria-label="Pencarian dan filter pekerjaan">
+          <div class="field search-field">
+            <label for="searchInput">Cari pelanggan atau nomor polisi</label>
+            <div class="input-with-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2a8 8 0 1 0 4.9 14.3l5 5 1.4-1.4-5-5A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"></path></svg>
+              <input id="searchInput" type="search" placeholder="Contoh: Budi atau B 1234" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field date-field">
+            <label for="dateFilter">Tanggal servis</label>
+            <input id="dateFilter" type="date">
+          </div>
+
+          <button class="button button-secondary reset-button" id="resetFilterButton" type="button">
+            Reset
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="task-table">
+            <caption class="visually-hidden">Daftar pekerjaan servis kendaraan pelanggan</caption>
+            <thead>
+              <tr>
+                <th scope="col">Pelanggan</th>
+                <th scope="col">No. Polisi</th>
+                <th scope="col">Kendaraan</th>
+                <th scope="col">Jenis Servis</th>
+                <th scope="col">Tanggal</th>
+                <th scope="col">Mekanik</th>
+                <th scope="col">Status</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="taskTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      Data tersimpan secara lokal di browser ini melalui LocalStorage.
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="taskModalOverlay" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle" aria-describedby="taskModalDescription">
+      <div class="modal-header">
+        <div>
+          <h2 id="taskModalTitle">Tambah Pekerjaan</h2>
+          <p id="taskModalDescription">Isi data pekerjaan servis kendaraan.</p>
+        </div>
+        <button class="icon-button" id="closeTaskModalButton" type="button" aria-label="Tutup formulir pekerjaan">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <form id="taskForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="customerName">Nama pelanggan</label>
+            <input id="customerName" name="customerName" type="text" maxlength="80" autocomplete="name" required aria-describedby="customerNameError">
+            <p class="field-error" id="customerNameError" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="plateNumber">Nomor polisi kendaraan</label>
+            <input id="plateNumber" name="plateNumber" type="text" maxlength="20" autocomplete="off" required aria-describedby="plateNumberError">
+            <p class="field-error" id="plateNumberError" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="vehicleType">Jenis kendaraan</label>
+            <input id="vehicleType" name="vehicleType" type="text" maxlength="60" autocomplete="off" required aria-describedby="vehicleTypeError">
+            <p class="field-error" id="vehicleTypeError" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="serviceType">Jenis servis</label>
+            <input id="serviceType" name="serviceType" type="text" maxlength="80" autocomplete="off" required aria-describedby="serviceTypeError">
+            <p class="field-error" id="serviceTypeError" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="serviceDate">Tanggal servis</label>
+            <input id="serviceDate" name="serviceDate" type="date" required aria-describedby="serviceDateError">
+            <p class="field-error" id="serviceDateError" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="mechanicName">Nama mekanik</label>
+            <input id="mechanicName" name="mechanicName" type="text" maxlength="60" autocomplete="off" required aria-describedby="mechanicNameError">
+            <p class="field-error" id="mechanicNameError" hidden></p>
+          </div>
+
+          <div class="field field-wide">
+            <label for="taskStatus">Status pekerjaan</label>
+            <select id="taskStatus" name="status" required aria-describedby="taskStatusError">
+              <option value="menunggu">Menunggu</option>
+              <option value="dikerjakan">Dikerjakan</option>
+              <option value="selesai">Selesai</option>
+            </select>
+            <p class="field-error" id="taskStatusError" hidden></p>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="button button-secondary" id="cancelTaskButton" type="button">Batal</button>
+          <button class="button button-primary" id="saveTaskButton" type="submit">Simpan Pekerjaan</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-overlay confirm-overlay" id="confirmModalOverlay" hidden>
+    <section class="modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage">
+      <div class="modal-header">
+        <div>
+          <h2 id="confirmModalTitle">Konfirmasi</h2>
+        </div>
+        <button class="icon-button" id="closeConfirmButton" type="button" aria-label="Tutup konfirmasi">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <p class="confirm-message" id="confirmModalMessage"></p>
+      <div class="modal-actions">
+        <button class="button button-secondary" id="cancelConfirmButton" type="button">Batal</button>
+        <button class="button button-danger" id="acceptConfirmButton" type="button">Ya, Lanjutkan</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <p class="noscript-message">Workshop Task Tracker memerlukan JavaScript agar dapat mencatat dan menyimpan pekerjaan servis.</p>
+  </noscript>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
